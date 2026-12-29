@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice agents for students</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23d8e6c9' d='M0 0h32v32H0z'/%3E%3Cpath fill='%230e4a3f' d='M0 18c4 0 4-7 8-7s4 12 8 12 4-9 8-9 4 4 8 4v14H0z'/%3E%3Cpath fill='none' stroke='%23f6ad1f' stroke-width='4' d='M-1 18c5 0 5-7 9-7s4 12 8 12 4-9 8-9 4 4 9 4'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/mukta-extrabold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="fonts/mukta-medium.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+  <main class="home-page">
+    <!-- The dark lower part of the wall, with the line along its top edge (voice-line.js) -->
+    <div class="paint" aria-hidden="true"></div>
+
+    <header class="home-head">
+      <h1>Who would you like to talk to?</h1>
+      <p>Choose a portrait, ask out loud, and listen to the answer.</p>
+    </header>
+
+    <!-- One portrait per entry in data/profiles.json -->
+    <ul class="people">{{cards}}
+    </ul>
+
+    <p class="notice">These are AI recreations, made for learning. They can be wrong, so check important facts with your teacher or a book.</p>
+  </main>
+
+  <script src="voice-line.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>

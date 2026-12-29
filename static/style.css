@@ -1,0 +1,345 @@
+/* The page is a classroom wall, because that is where it is projected.
+
+     upper wall, pale pista paint       the person: portrait and words
+     the marigold line                  the voice: it ripples while he speaks (voice-line.js)
+     lower wall, bottle-green paint     the student: microphone and typed questions
+
+   Marigold always means a voice, or something you can press.
+
+   On a laptop or projector each page fills one screen, so nobody has to scroll while he
+   is speaking. On a phone, or in a small window, the same parts are stacked and scroll. */
+
+@font-face { font-family: "Mukta"; font-weight: 500; font-display: swap; src: url("fonts/mukta-medium.woff") format("woff"); }
+@font-face { font-family: "Mukta"; font-weight: 700; font-display: swap; src: url("fonts/mukta-bold.woff") format("woff"); }
+@font-face { font-family: "Mukta"; font-weight: 800; font-display: swap; src: url("fonts/mukta-extrabold.woff") format("woff"); }
+
+:root {
+  --wall: #d8e6c9;
+  --wall-shade: #c5d7b3;
+  --lower: #0e4a3f;
+  --lower-light: #17594d;
+  --marigold: #f6ad1f;
+  --ink: #0f2f28;
+  --wood: #47291b;
+  --chalk: #ffffff;
+
+  /* One unit that grows with the screen, so a projector shows the same picture as a
+     laptop, only bigger. Each size also has a smallest value for phones and for zooming in. */
+  --u: min(1vw, 1.9vh);
+  --t-small: max(16px, calc(1.2 * var(--u)));
+  --t-body: max(18px, calc(1.42 * var(--u)));
+  --t-large: max(21px, calc(1.9 * var(--u)));
+  --t-name: max(26px, calc(2.6 * var(--u)));
+  --t-head: max(34px, calc(3.8 * var(--u)));
+  --t-huge: max(42px, calc(6.2 * var(--u)));
+
+  --edge: clamp(20px, 4.7vw, 110px);     /* left and right page margins */
+  --line-room: 42px;                     /* kept free above and below the line, for the ripples */
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--wall);
+  color: var(--ink);
+  font: 500 var(--t-body)/1.35 "Mukta", "Nirmala UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+/* Mukta has no Kannada letters, so they come from the computer: Noto Sans Kannada on a Mac,
+   Android or Chromebook, Nirmala UI on Windows. They reach further up and down than English
+   letters, so every line gets more room (see "Pages in Kannada" below). */
+:lang(kn) { font-family: "Mukta", "Noto Sans Kannada", "Nirmala UI", "Kannada Sangam MN", sans-serif; }
+h1, h2, p, ul, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { padding: 0; border: 0; background: none; cursor: pointer; }
+button:disabled { cursor: default; }
+
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+.lower :focus-visible { outline-color: var(--chalk); }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- The lower wall and the line ---------- */
+.paint { position: absolute; inset: 0; background: var(--lower); border-top: 7px solid var(--marigold); }
+/* With JavaScript the edge is drawn by voice-line.js. The picture of it reaches as far
+   above the edge as below, so the paint itself starts at its lower side. */
+.paint.has-line {
+  border-top: 0;
+  background: linear-gradient(transparent var(--line-room), var(--lower) var(--line-room));
+}
+.voice-line {
+  position: absolute; left: 0; top: calc(-1 * var(--line-room));
+  display: block; width: 100%; height: calc(2 * var(--line-room) + 1px);
+}
+.voice-line-paint { fill: var(--lower); }
+.voice-line-stripe {
+  fill: none; stroke: var(--marigold); stroke-width: 7px; stroke-linejoin: round;
+  transition: stroke 0.2s;
+}
+[data-state="listening"] .voice-line-stripe { stroke: var(--chalk); }
+
+/* ---------- Portraits ---------- */
+.frame {
+  position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; overflow: hidden;
+  border: max(7px, calc(0.7 * var(--u))) solid var(--wood);
+  border-radius: max(12px, calc(1.1 * var(--u)));
+  background: var(--wall-shade);
+  box-shadow: 0 1.1em 1.1em -0.9em rgba(15, 47, 40, 0.75);
+}
+.picture, .avatar-still, .avatar-canvas, .avatar-svg {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+}
+.picture, .avatar-still { object-fit: cover; }
+/* The still photo has the same zoom and warm tone as the moving one, so nothing jumps. */
+.picture.is-photo, .avatar-still { transform: scale(1.035); transform-origin: 51% 88.3%; filter: sepia(0.3); }
+.avatar-debug { position: absolute; inset: 0; pointer-events: none; }
+
+.av-eye, .av-iris, .av-brow { transform-box: fill-box; transform-origin: center; }
+.av-iris { transition: transform 0.4s ease; }
+.av-brow { transition: transform 0.3s ease; }
+.avatar.is-thinking .av-iris { transform: translate(3px, -3px); }
+.avatar.is-listening .av-iris { transform: translate(0, 1px); }
+.avatar.is-listening .av-brow, .avatar.is-thinking .av-brow { transform: translateY(-2.5px); }
+.avatar.is-speaking .av-brow { transform: translateY(calc(var(--level) * -3px)); transition: none; }
+
+/* ---------- Home page ---------- */
+.home-page { position: relative; }
+.home-head h1 { font-size: var(--t-head); font-weight: 800; line-height: 1.02; letter-spacing: -0.02em; }
+
+.person { display: flex; flex-direction: column; height: 100%; color: var(--chalk); text-decoration: none; }
+.person-label, .person-name, .person-role { display: block; }
+.person-name { font-weight: 800; line-height: 1; letter-spacing: -0.01em; text-wrap: balance; }
+.person:hover .person-name { color: var(--marigold); }
+.person:focus-visible { outline: none; }
+.person:focus-visible .frame { outline: 4px solid var(--ink); outline-offset: 5px; }
+.person:focus-visible .person-name { color: var(--marigold); text-decoration: underline; text-underline-offset: 0.15em; }
+
+/* A place kept for someone who has not been chosen yet: a frame with nothing in it. */
+.person.is-empty .frame { background: none; }
+.person.is-empty .person-name { color: inherit; text-wrap: wrap; }
+
+/* ---------- Talking page: the upper wall ---------- */
+.avatar { --level: 0; }
+.name { font-weight: 800; line-height: 1; letter-spacing: -0.015em; }
+.page-links { display: flex; flex-wrap: wrap; gap: 0.3em 1.6em; }
+.page-links a { color: var(--ink); text-decoration-color: var(--marigold); text-decoration-thickness: 3px; text-underline-offset: 0.25em; }
+.page-links a:hover { text-decoration-color: var(--ink); }
+
+.about-who { font-size: var(--t-large); line-height: 1.3; }
+.about-quote { font-size: var(--t-name); line-height: 1.25; max-width: 24em; text-wrap: balance; }
+
+.conversation { display: flex; flex-direction: column; }
+/* What the student said, written on a strip of marigold: the colour of a voice. */
+.question { font-size: var(--t-large); font-weight: 700; line-height: 1.5; }
+.question:lang(en)::first-letter { text-transform: uppercase; }
+.question.is-blank { visibility: hidden; }
+.question-text {
+  padding: 0.12em 0.5em; border-radius: 0.25em; background: var(--marigold);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.answer { line-height: 1.32; transition: opacity 0.2s; }
+[data-state="listening"] .answer { opacity: 0.35; }
+.answer.is-thinking::after { content: "…"; animation: dots 1.2s steps(1, end) infinite; }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+.source { font-size: var(--t-small); }
+
+/* ---------- Talking page: the lower wall ---------- */
+.lower { position: relative; color: var(--chalk); }
+.speak, .write, .notice { position: relative; }
+.speak { display: grid; justify-items: center; align-content: start; text-align: center; }
+
+.start-btn {
+  width: 100%; max-width: 14em; padding: 0.75em 0.5em; border-radius: 0.45em;
+  background: var(--marigold); color: var(--ink);
+  font-size: var(--t-name); font-weight: 800; line-height: 1.1;
+}
+.start-btn:hover, .ask-btn:hover { background: #ffc04a; }
+
+.controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; }
+.mic-btn {
+  display: grid; place-items: center; width: var(--mic); height: var(--mic); border-radius: 50%;
+  background: var(--marigold); color: var(--ink); --mic: clamp(88px, 14.6vh, 168px);
+}
+.mic-btn svg { width: 56%; height: 56%; }
+.mic-btn:hover { background: #ffc04a; }
+.mic-btn[aria-pressed="true"] { background: var(--chalk); }
+.mic-btn:disabled { background: var(--lower-light); color: rgba(255, 255, 255, 0.55); }
+.side-btn {
+  justify-self: center; display: grid; justify-items: center; gap: 2px; min-width: 60px; padding: 8px 4px;
+  font-size: var(--t-small); font-weight: 700; line-height: 1.2;
+}
+.side-btn svg { width: 1.75em; height: 1.75em; }
+.side-btn:not(:disabled):hover { color: var(--marigold); }
+.side-btn:disabled { opacity: 0.38; }
+.status { font-weight: 700; line-height: 1.25; text-wrap: balance; }
+
+.ask-form { display: flex; gap: 10px; }
+.ask-form input {
+  flex: 1; min-width: 0; height: 2.8em; padding: 0 0.9em; border: 0; border-radius: 0.45em;
+  background: var(--chalk); color: var(--ink);
+}
+.ask-form input::placeholder { color: #4c675f; opacity: 1; }
+.ask-btn { padding: 0 1.5em; border-radius: 0.45em; background: var(--marigold); color: var(--ink); font-weight: 800; }
+.ask-btn:disabled { background: var(--lower-light); color: rgba(255, 255, 255, 0.55); }
+
+.try-title { font-size: 1em; font-weight: 500; line-height: 1.3; }
+.try button {
+  padding: 0.2em 0; font-weight: 700; line-height: 1.3; text-align: left;
+  text-decoration: underline; text-decoration-color: var(--marigold); text-decoration-thickness: 2px; text-underline-offset: 0.25em;
+}
+.try button:not(:disabled):hover { color: var(--marigold); }
+.try button:disabled { opacity: 0.55; }
+
+.notice { font-size: var(--t-small); line-height: 1.3; }
+
+/* ---------- Before and during the conversation ---------- */
+[data-stage="start"] :is(.conversation, .controls, .status, .ask-form, .try-title, .try) { display: none; }
+[data-stage="talk"] :is(.about, .start-btn, .before) { display: none; }
+
+/* ---------- Laptop and projector: everything on one screen ---------- */
+@media (min-width: 821px) and (min-height: 540px) {
+  :root {
+    --lower-h: clamp(236px, 36vh, 430px);      /* the same on both pages, so the line stays put */
+    --top: clamp(20px, 4vh, 48px);
+    --foot: clamp(14px, 2.2vh, 28px);
+  }
+
+  .home-page, .talk-page { height: 100vh; height: 100svh; }
+  .lower { height: var(--lower-h); }
+
+  /* Home: four portraits on the wall, with each name painted below. */
+  .home-page {
+    --head-h: clamp(88px, 15.5vh, 180px);
+    --frame-w: min(calc((100vh - var(--lower-h) - var(--head-h) - var(--line-room)) * 0.8),
+                   calc((100vw - 2 * var(--edge) - 84px) / 4));
+    display: grid; grid-template-rows: var(--head-h) minmax(0, 1fr); padding-inline: var(--edge);
+  }
+  .home-page > .paint { top: auto; height: var(--lower-h); }
+  .home-head { display: flex; align-items: baseline; justify-content: space-between; gap: 32px; padding-top: var(--top); }
+  .home-head h1 { flex: none; }
+  .home-head p { text-align: right; text-wrap: balance; }
+  .people { position: relative; display: flex; justify-content: space-between; }
+  .place { width: var(--frame-w); }
+  .person .frame { margin-top: auto; margin-bottom: var(--line-room); flex: none; }
+  .plate { flex: none; height: var(--lower-h); padding-top: var(--line-room); }
+  .person-label { font-size: var(--t-body); }
+  .person-name { margin: 0.12em 0 0.2em; max-width: 5.9em; font-size: calc(2.9 * var(--u)); }
+  /* May be wider than the portrait, but stops before the next person's column. */
+  .person-role { font-size: var(--t-body); text-wrap: balance; width: max-content; max-width: calc((100vw - 2 * var(--edge) - var(--frame-w)) / 3 - 20px); }
+  .place:last-child .person-role { max-width: 100%; }
+  .home-page > .notice { position: absolute; left: var(--edge); right: var(--edge); bottom: var(--foot); color: var(--chalk); }
+
+  /* Talking page: portrait and voice on the left, words and typing on the right. */
+  .talk-page {
+    --face-w: min(calc((100vh - var(--lower-h) - var(--top) - var(--line-room)) * 0.8), 36vw);
+    display: grid; grid-template-rows: minmax(0, 1fr) var(--lower-h);
+  }
+  .upper, .lower {
+    display: grid; grid-template-columns: var(--face-w) minmax(0, 1fr);
+    column-gap: clamp(32px, 4.2vw, 96px); padding-inline: var(--edge);
+  }
+  .upper { min-height: 0; padding-top: var(--top); padding-bottom: var(--line-room); }
+  .avatar { align-self: end; }
+  .words {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 32px; align-items: baseline; min-height: 0;
+  }
+  .name { font-size: var(--t-name); }
+  .conversation { grid-column: 1 / -1; align-self: stretch; min-height: 0; }
+  .question { margin-top: 0.7em; }
+  /* The largest size an answer can have. app.js makes long answers smaller until they fit. */
+  .answer { flex: 1 1 0; min-height: 0; margin-top: 0.42em; overflow: auto; font-size: calc(3 * var(--u)); max-width: 27em; }
+
+  [data-stage="start"] .words { grid-template-rows: auto auto; align-content: center; }
+  [data-stage="start"] .name { grid-column: 1 / -1; font-size: var(--t-huge); }
+  [data-stage="start"] .page-links { position: absolute; top: var(--top); right: var(--edge); }
+  .about { grid-column: 1 / -1; display: grid; gap: calc(1.7 * var(--u)); margin-top: calc(1.2 * var(--u)); }
+
+  .lower { grid-template-rows: minmax(0, 1fr) auto; row-gap: 6px; padding-top: calc(var(--line-room) - 4px); padding-bottom: var(--foot); }
+  .speak { grid-row: 1 / -1; gap: 6px; }
+  .start-btn { margin-top: 12px; }
+  .write { display: grid; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); column-gap: 1.4em; min-height: 0; }
+  .before { grid-column: 1 / -1; max-width: 32em; margin-top: 8px; font-size: var(--t-large); line-height: 1.35; }
+  .ask-form { grid-column: 1 / -1; }
+  .try-title { margin-top: 0.5em; padding: 0.2em 0; }
+  /* As many rows as there is room for; app.js hides the rest. */
+  .try { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 1.6em; margin-top: 0.5em; overflow: hidden; }
+  .lower > .notice { grid-column: 2; }
+}
+
+/* ---------- Phone or small window: stacked, and the page scrolls ---------- */
+@media (max-width: 820px), (max-height: 539px) {
+  .home-page { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+  .home-head { padding: 26px var(--edge) 10px; }
+  .home-head p { margin-top: 8px; }
+  .home-page > .paint { display: none; }                 /* each row of portraits has its own wall */
+  .people { flex: 1; display: grid; grid-template-columns: 1fr 1fr; }
+  .person .frame { width: auto; margin: 16px 18px 24px; }
+  .place:nth-child(odd) .frame { margin-left: var(--edge); }
+  .place:nth-child(even) .frame { margin-right: var(--edge); }
+  .plate { flex: 1; padding: 12px 18px 22px; border-top: 7px solid var(--marigold); background: var(--lower); }
+  .place:nth-child(odd) .plate { padding-left: var(--edge); }
+  .person-label, .person-role { font-size: 16px; line-height: 1.25; }
+  .person-name { margin: 2px 0 5px; font-size: 24px; }
+  .home-page > .notice { padding: 6px var(--edge) 28px; background: var(--lower); color: var(--chalk); }
+
+  .talk-page { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+  .upper { flex: 1; display: grid; grid-template-columns: min(40vw, 200px) minmax(0, 1fr); gap: 18px; padding: 18px var(--edge) calc(var(--line-room) + 8px); align-content: start; }
+  .words { display: contents; }
+  .avatar { grid-row: 1 / span 3; }
+  .name { font-size: 30px; align-self: end; }
+  .page-links { grid-column: 2; align-self: start; flex-direction: column; }
+  .about, .conversation { grid-column: 1 / -1; }
+  .about { display: grid; gap: 12px; }
+  .question { margin-bottom: 8px; }
+  .answer { font-size: 22px; }
+  .source { margin-top: 10px; }
+  .lower { padding: calc(var(--line-room) + 2px) var(--edge) 24px; display: grid; gap: 20px; }
+  .controls { max-width: 320px; }
+  .status { margin-top: 8px; }
+  .try-title { margin-top: 16px; }
+  .try button { padding: 0.4em 0; }
+}
+
+/* The same, where there is more width than on a phone (a tablet, or a zoomed-in laptop). */
+@media (min-width: 640px) and (max-width: 820px), (min-width: 640px) and (max-height: 539px) {
+  .home-page { --edge: 18px; }
+  .people { grid-template-columns: repeat(4, 1fr); }
+  .upper, .lower { grid-template-columns: 220px minmax(0, 1fr); column-gap: 28px; }
+  .about, .conversation { grid-column: 2; }
+  .lower > .notice { grid-column: 1 / -1; }
+  .mic-btn { --mic: 96px; }
+}
+
+/* ---------- Pages in Kannada ---------- */
+[lang="kn"] body { line-height: 1.5; }
+[lang="kn"] .name { line-height: 1.3; letter-spacing: 0; }
+[lang="kn"] .answer { line-height: 1.5; }
+[lang="kn"] :is(.about-who, .about-quote, .before) { line-height: 1.5; }
+[lang="kn"] :is(.start-btn, .side-btn, .status, .try button, .try-title, .notice) { line-height: 1.45; }
+
+/* ---------- Moving between pages ---------- */
+/* Chrome 126 and newer: the portrait you click travels to its place on the next page,
+   and the Start button becomes the microphone. Older browsers simply switch. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  /* Only the named pieces move. The rest of the page changes at once and is left out of the
+     animation, because Chrome ignores clicks on anything that takes part in it. */
+  :root { view-transition-name: none; }
+  ::view-transition { pointer-events: none; }
+  .is-starting .name { view-transition-name: person-name; }
+  .is-starting .start-btn, .is-starting .mic-btn { view-transition-name: main-button; }
+  ::view-transition-group(*) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .answer.is-thinking::after { animation: none; }
+  .av-iris, .av-brow, .answer, .voice-line-stripe { transition: none; }
+  .voice-line.is-active .voice-line-stripe { stroke-width: 14px; }
+}
