@@ -12,23 +12,11 @@ Students choose a person on the home page, ask a question out loud, and hear the
 
 All of them work the same way; only the person's details are different. Every page says this is an AI recreation made for learning, not a real recording.
 
-```
-Student speaks ──► Chrome turns speech into text
-                      │
-                      ▼
-      How close is it to a saved question?   (matched by meaning, not exact words)
-        │ very close        │ fairly close                      │ not close
-        │                   ▼                                   │
-        │        a fast model double-checks                     │
-        │        the top 3 saved answers ──── none fits ───────►│
-        ▼                   │ one fits                          ▼
-  Saved answer + pre-recorded voice clip            Gemini writes a short answer
-  (about 1 second)                                  using the saved facts as background;
-        │                                           its voice is streamed, so speech
-        │                                           starts while it is still being made
-        │                                           (about 8–10 seconds)
-        └──────────────► spoken loudly + shown as captions ◄──────────┘
-```
+## How it works
+
+![Flow diagram. A student asks a question out loud and Chrome turns the speech into text. If the question is very close to a saved one, the saved answer plays with its recorded voice clip. If it is fairly close, a fast AI model checks the 3 closest answers first. If it is not close, or none fits, Gemini writes a short answer and speaks it. If the Gemini voice is not available, the browser's own voice reads the answer. The student hears the answer, the face moves its lips, and the words show on the screen.](docs/how-it-works.png)
+
+To change this diagram, [open it in Excalidraw](https://excalidraw.com/#url=https%3A%2F%2Fraw.githubusercontent.com%2Fshankar-akashkore%2FAI-VOICE-AGENT%2Fmain%2Fdocs%2Fhow-it-works.excalidraw) (free, no sign-in). Then export it as a PNG over [docs/how-it-works.png](docs/how-it-works.png) and save the drawing over [docs/how-it-works.excalidraw](docs/how-it-works.excalidraw).
 
 - **Saved answers** are in each person's own folder, for example [data/einstein/faq.json](data/einstein/faq.json): frequently asked questions, each with several alternative wordings.
 - **Matching by meaning:** "When was he born?", "DOB of Swamiji" and "What is his birthday?" all find the same saved answer. This uses Gemini embeddings. Because every question is about the same person, unrelated questions can still look similar, so a fast model double-checks the uncertain cases. On the test sets in `scripts/test_matcher.py`, about 229 of 232 questions are routed correctly (it varies slightly from run to run). A question that misses its saved answer is still answered, by Gemini.
@@ -220,6 +208,7 @@ static/fonts/       the Mukta font and its licence
 static/faces/       the drawn faces
 static/img/         Swami Vivekananda's 1893 photograph
 scripts/            check_setup, build_faq, test_matcher
+docs/               the diagram in this README: the picture and the file to edit it
 logs/               questions students asked
 backup/             earlier versions of the pages, and how to switch
 ```
